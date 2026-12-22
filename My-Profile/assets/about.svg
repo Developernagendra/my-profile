@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 292" width="960" height="292" role="img" aria-label="About Nagendra Kumar Sharma">
+  <defs>
+    <linearGradient id="abBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061221"/>
+      <stop offset="100%" stop-color="#091f31"/>
+    </linearGradient>
+    <linearGradient id="abBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#13344d" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor { animation: blinkCursor 1.1s step-end infinite; }
+  </style>
+
+  <rect x="2" y="2" width="956" height="288" rx="18" fill="url(#abBg)" stroke="url(#abBorder)" stroke-width="1.3"/>
+
+  <!-- Window Header -->
+  <rect x="2" y="2" width="956" height="40" rx="18" fill="#081a2b"/>
+  <rect x="2" y="24" width="956" height="18" fill="#081a2b"/>
+  <line x1="2" y1="42" x2="958" y2="42" stroke="#13344d" stroke-width="1"/>
+  <circle cx="24" cy="22" r="5" fill="#fb7185" fill-opacity="0.85"/>
+  <circle cx="42" cy="22" r="5" fill="#fbbf24" fill-opacity="0.85"/>
+  <circle cx="60" cy="22" r="5" fill="#2dd4bf" fill-opacity="0.9"/>
+  <text x="82" y="26" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#7ea6b8">about@developernagendra:~$</text>
+  <text x="932" y="26" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11" fill="#2dd4bf">profile.java</text>
+
+  <!-- Left Code Card -->
+  <g transform="translate(30, 64)" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="12.5">
+    <text x="0" y="16" fill="#38bdf8">public class <tspan fill="#5eead4" font-weight="700">Developer</tspan> <tspan fill="#8bb1c3">{</tspan></text>
+    <text x="18" y="44" fill="#8bb1c3">String name      = <tspan fill="#99f6e4">&quot;Nagendra Kumar Sharma&quot;</tspan>;</text>
+    <text x="18" y="70" fill="#8bb1c3">String role      = <tspan fill="#99f6e4">&quot;Software &amp; Java Backend Dev&quot;</tspan>;</text>
+    <text x="18" y="96" fill="#8bb1c3">String education = <tspan fill="#99f6e4">&quot;B.Tech Computer Science, 2024&quot;</tspan>;</text>
+    <text x="18" y="122" fill="#8bb1c3">String location  = <tspan fill="#99f6e4">&quot;Gurgaon&quot;</tspan>;</text>
+    <text x="18" y="148" fill="#8bb1c3">String mission   = <tspan fill="#5eead4">&quot;Turning ideas into solutions&quot;</tspan>;</text>
+    <text x="0" y="176" fill="#8bb1c3">}</text>
+    <rect class="cursor" x="18" y="164" width="7" height="14" rx="1" fill="#2dd4bf"/>
+  </g>
+
+  <!-- Vertical Divider -->
+  <line x1="510" y1="62" x2="510" y2="268" stroke="#13344d" stroke-width="1"/>
+
+  <!-- Right Panel: Core Stack & Focus -->
+  <g transform="translate(538, 64)">
+    <text x="0" y="14" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4" fill="#2dd4bf">CORE TECH STACK</text>
+    <g transform="translate(0, 30)">
+      <g transform="translate(0, 0)"><rect x="0" y="0" width="66" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="33.0" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">Java</text></g><g transform="translate(76, 0)"><rect x="0" y="0" width="120" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="60.2" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">Spring Boot</text></g><g transform="translate(206, 0)"><rect x="0" y="0" width="104" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="51.8" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">Hibernate</text></g><g transform="translate(320, 0)"><rect x="0" y="0" width="70" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="35.0" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">React</text></g><g transform="translate(0, 38)"><rect x="0" y="0" width="112" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="56.0" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">JavaScript</text></g><g transform="translate(122, 38)"><rect x="0" y="0" width="66" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="33.0" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">SQL</text></g><g transform="translate(198, 38)"><rect x="0" y="0" width="87" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="43.4" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">MongoDB</text></g><g transform="translate(295, 38)"><rect x="0" y="0" width="66" height="29" rx="7" fill="#092133" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1"/><text x="33.0" y="18.5" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#99f6e4">Git</text></g>
+    </g>
+
+    <text x="0" y="126" font-family="'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.4" fill="#38bdf8">WHAT DRIVES ME</text>
+    <g transform="translate(0, 146)" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#c7e2ea">
+      <circle cx="5" cy="-4" r="3" fill="#2dd4bf"/>
+      <text x="16" y="0">Building Real-World Solutions</text>
+      <circle cx="5" cy="22" r="3" fill="#38bdf8"/>
+      <text x="16" y="26">Learning New Technologies</text>
+      <circle cx="5" cy="48" r="3" fill="#5eead4"/>
+      <text x="16" y="52">Developing Useful Products</text>
+    </g>
+  </g>
+</svg>
