@@ -28,6 +28,42 @@ const isPdfBuffer = (buffer) => {
   return buffer.subarray(0, 5).toString("ascii") === "%PDF-";
 };
 
+const storeResumeFile = async (file) => {
+  try {
+    const uploaded = await uploadResumeToCloudinary(file);
+    if (uploaded.source === "cloudinary") {
+      return {
+        url: uploaded.url,
+        publicId: uploaded.publicId,
+        storageSource: "cloudinary",
+        fileData: null,
+      };
+    }
+    // In dev fallback, still persist in MongoDB so deployed servers always have the binary
+    return {
+      url: "/api/v1/resume/view",
+      publicId: `mongodb:${Date.now()}_${sanitizeDownloadName(file.originalname)}`,
+      storageSource: "mongodb",
+      fileData: file.buffer,
+    };
+  } catch (err) {
+    // If Cloudinary rejects (e.g. 403 missing 'create' permission), store PDF durably in MongoDB
+    const code = err?.statusCode || err?.http_code || err?.error?.http_code;
+    if (code === 403 || code === 401 || code === 502) {
+      console.warn(
+        `[Resume] Cloud upload rejected (${code}). Storing PDF securely in MongoDB Atlas.`
+      );
+      return {
+        url: "/api/v1/resume/view",
+        publicId: `mongodb:${Date.now()}_${sanitizeDownloadName(file.originalname)}`,
+        storageSource: "mongodb",
+        fileData: file.buffer,
+      };
+    }
+    throw err;
+  }
+};
+
 const syncSettingsResume = async (resumeDoc) => {
   const settings = await SiteSettings.findOne({ key: "global" });
   if (!settings) return;
@@ -77,13 +113,27 @@ const serializeResume = (doc) => {
 const streamResumeResponse = async (res, resume, disposition = "inline") => {
   const safeName = sanitizeDownloadName(resume.fileName);
 
+  // 1. MongoDB-stored PDF binary (works permanently on Render & across redeploys)
+  if (resume.storageSource === "mongodb" || resume.publicId?.startsWith("mongodb:")) {
+    if (!resume.fileData || resume.fileData.length === 0) {
+      throw new ApiError(404, "Resume PDF data is missing from MongoDB. Please re-upload your resume.");
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${disposition}; filename="${safeName}"`);
+    res.setHeader("Content-Length", String(resume.fileData.length));
+    res.setHeader("Cache-Control", "no-store");
+    res.send(resume.fileData);
+    return;
+  }
+
+  // 2. Local filesystem fallback (dev only)
   if (resume.publicId?.startsWith("local:")) {
     const rel = resume.publicId.slice("local:".length);
     const fullPath = path.resolve(UPLOADS_ROOT, rel);
     if (!fullPath.startsWith(UPLOADS_ROOT) || !fs.existsSync(fullPath)) {
       throw new ApiError(
         404,
-        "Resume PDF file is not available in production storage. Please re-upload your resume PDF via Admin Dashboard → Resume after configuring Cloudinary upload permissions."
+        "Resume PDF file is not available on this server. Please re-upload your resume PDF via Admin Dashboard → Resume."
       );
     }
     res.setHeader("Content-Type", "application/pdf");
@@ -99,19 +149,21 @@ const streamResumeResponse = async (res, resume, disposition = "inline") => {
     return;
   }
 
-  // Remote URL (Cloudinary)
+  // 3. Remote URL (Cloudinary)
   try {
     const upstream = await fetch(resume.url);
     if (!upstream.ok) {
       throw new Error(`Upstream status ${upstream.status}`);
     }
     const arrayBuffer = await upstream.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `${disposition}; filename="${safeName}"`);
+    res.setHeader("Content-Length", String(buffer.length));
     res.setHeader("Cache-Control", "no-store");
-    res.send(Buffer.from(arrayBuffer));
+    res.send(buffer);
   } catch {
-    res.redirect(resume.url);
+    throw new ApiError(502, "Failed to fetch resume PDF from cloud storage.");
   }
 };
 
@@ -129,7 +181,9 @@ export const getPublicResume = asyncHandler(async (_req, res) => {
 
 // Public: View published resume PDF inline (for PdfViewer / browser preview)
 export const viewPublicResume = asyncHandler(async (_req, res) => {
-  const resume = await Resume.findOne({ isPublished: true }).sort({ publishedAt: -1, updatedAt: -1 });
+  const resume = await Resume.findOne({ isPublished: true })
+    .sort({ publishedAt: -1, updatedAt: -1 })
+    .select("+fileData");
   if (!resume) {
     throw new ApiError(404, "No published resume is currently available.");
   }
@@ -138,7 +192,9 @@ export const viewPublicResume = asyncHandler(async (_req, res) => {
 
 // Public: Download published resume PDF as attachment
 export const downloadPublicResume = asyncHandler(async (_req, res) => {
-  const resume = await Resume.findOne({ isPublished: true }).sort({ publishedAt: -1, updatedAt: -1 });
+  const resume = await Resume.findOne({ isPublished: true })
+    .sort({ publishedAt: -1, updatedAt: -1 })
+    .select("+fileData");
   if (!resume) {
     throw new ApiError(404, "No published resume is currently available.");
   }
@@ -155,7 +211,7 @@ export const listAdminResumes = asyncHandler(async (_req, res) => {
 
 // Admin: Preview any resume (including unpublished draft)
 export const viewAdminResume = asyncHandler(async (req, res) => {
-  const resume = await Resume.findById(req.params.id);
+  const resume = await Resume.findById(req.params.id).select("+fileData");
   if (!resume) {
     throw new ApiError(404, "Resume not found.");
   }
@@ -171,7 +227,7 @@ export const uploadResumeFile = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Invalid PDF file. The uploaded file does not appear to be a real PDF.");
   }
 
-  const uploaded = await uploadResumeToCloudinary(req.file);
+  const stored = await storeResumeFile(req.file);
   const publishNow = String(req.body?.publish || "").toLowerCase() === "true";
   const title = String(req.body?.title || "Resume").trim() || "Resume";
 
@@ -182,11 +238,12 @@ export const uploadResumeFile = asyncHandler(async (req, res) => {
   const resume = await Resume.create({
     title,
     fileName: req.file.originalname,
-    url: uploaded.url,
-    publicId: uploaded.publicId,
+    url: stored.url,
+    publicId: stored.publicId,
     mimeType: "application/pdf",
     fileSize: req.file.size,
-    storageSource: uploaded.source === "local" ? "local" : "cloudinary",
+    storageSource: stored.storageSource,
+    fileData: stored.fileData,
     isPublished: publishNow,
     publishedAt: publishNow ? new Date() : null,
     uploadedBy: req.admin?._id || null,
@@ -200,7 +257,7 @@ export const uploadResumeFile = asyncHandler(async (req, res) => {
     action: publishNow ? "publish" : "upload",
     entity: "Resume",
     entityId: resume._id,
-    summary: `Uploaded resume "${resume.fileName}"${publishNow ? " and published it" : " as draft"}`,
+    summary: `Uploaded resume "${resume.fileName}" (${stored.storageSource})${publishNow ? " and published it" : " as draft"}`,
   });
 
   res
@@ -208,13 +265,15 @@ export const uploadResumeFile = asyncHandler(async (req, res) => {
     .json(
       new ApiResponse(
         201,
-        publishNow ? "Resume uploaded and published successfully" : "Resume uploaded as draft. Preview it before publishing.",
+        publishNow
+          ? "Resume uploaded and published successfully"
+          : "Resume uploaded as draft. Preview it before publishing.",
         serializeResume(resume)
       )
     );
 });
 
-// Admin: Replace an existing resume's PDF file (keeps record & updates file/metadata)
+// Admin: Replace an existing resume's PDF file
 export const replaceResumeFile = asyncHandler(async (req, res) => {
   const resume = await Resume.findById(req.params.id);
   if (!resume) {
@@ -228,14 +287,16 @@ export const replaceResumeFile = asyncHandler(async (req, res) => {
   }
 
   const oldPublicId = resume.publicId;
-  const uploaded = await uploadResumeToCloudinary(req.file);
+  const oldSource = resume.storageSource;
+  const stored = await storeResumeFile(req.file);
 
   resume.fileName = req.file.originalname;
-  resume.url = uploaded.url;
-  resume.publicId = uploaded.publicId;
+  resume.url = stored.url;
+  resume.publicId = stored.publicId;
   resume.fileSize = req.file.size;
   resume.mimeType = "application/pdf";
-  resume.storageSource = uploaded.source === "local" ? "local" : "cloudinary";
+  resume.storageSource = stored.storageSource;
+  resume.fileData = stored.fileData;
   if (req.body?.title) {
     resume.title = String(req.body.title).trim() || resume.title;
   }
@@ -244,8 +305,9 @@ export const replaceResumeFile = asyncHandler(async (req, res) => {
   }
   await resume.save();
 
-  // Safely delete old file after DB update succeeds
-  if (oldPublicId && oldPublicId !== uploaded.publicId) {
+  if (oldSource === "cloudinary" && oldPublicId && oldPublicId !== stored.publicId) {
+    await deleteCloudinaryAsset(oldPublicId, "raw");
+  } else if (oldPublicId?.startsWith("local:") && oldPublicId !== stored.publicId) {
     await deleteCloudinaryAsset(oldPublicId, "raw");
   }
 
@@ -257,7 +319,7 @@ export const replaceResumeFile = asyncHandler(async (req, res) => {
     action: "update",
     entity: "Resume",
     entityId: resume._id,
-    summary: `Replaced resume with "${resume.fileName}"`,
+    summary: `Replaced resume with "${resume.fileName}" (${stored.storageSource})`,
   });
 
   res
@@ -320,10 +382,13 @@ export const deleteResumeFile = asyncHandler(async (req, res) => {
 
   const wasPublished = resume.isPublished;
   const oldPublicId = resume.publicId;
+  const oldSource = resume.storageSource;
   const oldFileName = resume.fileName;
 
   await resume.deleteOne();
-  await deleteCloudinaryAsset(oldPublicId, "raw");
+  if (oldSource !== "mongodb" && !oldPublicId?.startsWith("mongodb:")) {
+    await deleteCloudinaryAsset(oldPublicId, "raw");
+  }
 
   if (wasPublished) {
     const remaining = await Resume.findOne({ isPublished: true }).sort({

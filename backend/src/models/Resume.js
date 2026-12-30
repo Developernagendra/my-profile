@@ -31,8 +31,13 @@ const resumeSchema = new mongoose.Schema(
     },
     storageSource: {
       type: String,
-      enum: ["cloudinary", "local"],
+      enum: ["cloudinary", "mongodb", "local"],
       default: "cloudinary",
+    },
+    fileData: {
+      type: Buffer,
+      default: null,
+      select: false,
     },
     isPublished: {
       type: Boolean,

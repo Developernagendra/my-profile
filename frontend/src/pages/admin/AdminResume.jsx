@@ -243,7 +243,11 @@ export default function AdminResume() {
                   <span>{formatFileSize(activeResume.fileSize)}</span>
                   <span>Published {formatResumeDate(activeResume.publishedAt || activeResume.updatedAt)}</span>
                   <span className="capitalize text-purple-300">
-                    {activeResume.storageSource === "cloudinary" ? "Cloudinary" : "Local Storage"}
+                    {activeResume.storageSource === "cloudinary"
+                      ? "Cloudinary"
+                      : activeResume.storageSource === "mongodb"
+                      ? "MongoDB Atlas"
+                      : "Local Storage"}
                   </span>
                 </div>
               ) : (
@@ -459,7 +463,11 @@ export default function AdminResume() {
                     <p className="mt-1 text-xs text-slate-400">
                       {resume.title} · {formatFileSize(resume.fileSize)} · Uploaded{" "}
                       {formatResumeDate(resume.createdAt)} ·{" "}
-                      {resume.storageSource === "cloudinary" ? "Cloudinary" : "Local Storage"}
+                      {resume.storageSource === "cloudinary"
+                        ? "Cloudinary"
+                        : resume.storageSource === "mongodb"
+                        ? "MongoDB Atlas"
+                        : "Local Storage"}
                     </p>
                   </div>
                 </div>
