@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, clearAuthToken, getRefreshToken, setAuthTokens } from "../lib/api";
+import { api, clearAuthToken, getAuthToken, getRefreshToken, setAuthTokens } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -8,6 +8,14 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const checkSession = useCallback(async () => {
+    const hasToken = Boolean(getAuthToken() || getRefreshToken());
+    const onAdminPath =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+    if (!hasToken && !onAdminPath) {
+      setAdmin(null);
+      setLoading(false);
+      return;
+    }
     try {
       const { data } = await api.get("/auth/me");
       setAdmin(data.data?.admin || null);

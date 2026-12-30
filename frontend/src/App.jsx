@@ -85,6 +85,7 @@ function AppRoutes() {
             }
           >
             <Route index element={<AdminDashboard />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="projects" element={<AdminProjects />} />
             <Route path="skills" element={<AdminSkills />} />
             <Route path="experience" element={<AdminExperienceEducation />} />
