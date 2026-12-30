@@ -9,6 +9,27 @@ const normalizeApiUrl = (raw) => {
 
 export const API_BASE_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
+const AUTH_TOKEN_KEY = "portfolio_admin_access_token";
+
+export const getAuthToken = () => {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+
+export const setAuthToken = (token) => {
+  try {
+    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+};
+
+export const clearAuthToken = () => setAuthToken("");
+
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -16,6 +37,16 @@ export const api = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 20000,
+});
+
+// Always attach Bearer token when available (prevents cross-site cookie blocking on Safari/Chrome/mobile)
+api.interceptors.request.use((config) => {
+  const token = getAuthToken();
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 let isRefreshing = false;
@@ -54,7 +85,9 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await api.post("/auth/refresh");
+        const refreshRes = await api.post("/auth/refresh");
+        const newToken = refreshRes.data?.data?.accessToken;
+        if (newToken) setAuthToken(newToken);
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {

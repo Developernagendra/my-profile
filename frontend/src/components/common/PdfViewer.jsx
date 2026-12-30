@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { getAuthToken } from "../../lib/api";
 import {
   ChevronLeft,
   ChevronRight,
@@ -55,8 +56,14 @@ export const PdfViewer = ({
 
     const loadPdf = async () => {
       try {
+        const headers = {};
+        if (withCredentials) {
+          const token = getAuthToken();
+          if (token) headers.Authorization = `Bearer ${token}`;
+        }
         const res = await fetch(src, {
           credentials: withCredentials ? "include" : "same-origin",
+          headers,
         });
 
         const contentType = res.headers.get("content-type") || "";

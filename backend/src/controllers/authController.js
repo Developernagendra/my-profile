@@ -38,7 +38,12 @@ export const login = asyncHandler(async (req, res) => {
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Logged in successfully", { admin: admin.toSafeObject() }));
+    .json(
+      new ApiResponse(200, "Logged in successfully", {
+        admin: admin.toSafeObject(),
+        accessToken,
+      })
+    );
 });
 
 export const refresh = asyncHandler(async (req, res) => {
@@ -77,7 +82,12 @@ export const refresh = asyncHandler(async (req, res) => {
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Session refreshed", { admin: admin.toSafeObject() }));
+    .json(
+      new ApiResponse(200, "Session refreshed", {
+        admin: admin.toSafeObject(),
+        accessToken: newAccessToken,
+      })
+    );
 });
 
 export const logout = asyncHandler(async (req, res) => {
