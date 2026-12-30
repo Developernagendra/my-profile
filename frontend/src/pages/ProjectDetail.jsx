@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { Loader } from "../components/common/Loader";
 import { PageTransition } from "../components/animations/PageTransition";
+import { ProjectArtwork } from "../components/home/ProjectArtwork";
 
 export default function ProjectDetail() {
   const { slug } = useParams();
@@ -44,7 +45,7 @@ export default function ProjectDetail() {
 
   return (
     <PageTransition>
-      <article className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
+      <article className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:px-6 lg:px-8">
         <Link
           to="/projects"
           className="inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-purple-300"
@@ -52,20 +53,10 @@ export default function ProjectDetail() {
           <ArrowLeft className="h-4 w-4" /> Back to Projects
         </Link>
 
-        <div className="mt-8 glass-card overflow-hidden">
-          {project.coverImage?.url ? (
-            <img
-              src={project.coverImage.url}
-              alt={project.title}
-              className="max-h-[420px] w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-64 items-center justify-center bg-gradient-to-br from-purple-900/40 via-charcoal-900 to-blue-900/40">
-              <span className="font-display text-4xl font-bold text-gradient sm:text-5xl">
-                {project.title}
-              </span>
-            </div>
-          )}
+        <div className="mt-8 surface-card overflow-hidden">
+          <div className="h-60 w-full overflow-hidden border-b border-white/[0.08] sm:h-80">
+            <ProjectArtwork project={project} />
+          </div>
 
           <div className="p-6 sm:p-10">
             <div className="flex flex-wrap items-center gap-3">

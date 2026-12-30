@@ -1,4 +1,12 @@
+import { useState } from "react";
 import { QrCode, Heart, GraduationCap, Code2, Sparkles } from "lucide-react";
+
+const bundledBanners = {
+  dukaanos: "/images/project-dukaanos.jpg",
+  shaadisaathi: "/images/project-shaadisaathi.jpg",
+  teacheros: "/images/project-teacheros.jpg",
+  "developer-portfolio": "/images/project-portfolio.jpg",
+};
 
 const themes = {
   lumera: {
@@ -34,18 +42,36 @@ const themes = {
 };
 
 export const ProjectArtwork = ({ project }) => {
-  if (project?.coverImage?.url) {
+  const slug = project?.slug || "";
+  const primaryUrl = project?.coverImage?.url || "";
+  const isUnreachableLocalUpload = primaryUrl.startsWith("/uploads/");
+  const bundledFallback = bundledBanners[slug] || "";
+
+  const [imgSrc, setImgSrc] = useState(
+    !isUnreachableLocalUpload && primaryUrl ? primaryUrl : bundledFallback
+  );
+
+  const handleImgError = () => {
+    if (imgSrc !== bundledFallback && bundledFallback) {
+      setImgSrc(bundledFallback);
+    } else {
+      setImgSrc("");
+    }
+  };
+
+  if (imgSrc) {
     return (
       <img
-        src={project.coverImage.url}
-        alt={project.title}
+        src={imgSrc}
+        alt={project?.title || "Project preview"}
         loading="lazy"
+        onError={handleImgError}
         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
     );
   }
 
-  const style = themes[project?.slug] || themes["developer-portfolio"];
+  const style = themes[slug] || themes["developer-portfolio"];
   const Icon = style.icon;
 
   return (
@@ -57,16 +83,16 @@ export const ProjectArtwork = ({ project }) => {
         className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full blur-2xl"
         style={{ background: style.accent }}
       />
-      <div className="relative z-10">
+      <div className="relative z-10 min-w-0 pr-3">
         <span className="inline-block rounded-full bg-black/30 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/90 backdrop-blur-md">
           {project?.category || "Full-Stack"}
         </span>
-        <p className="mt-2 font-display text-xl font-bold text-white drop-shadow-sm">
+        <p className="mt-2 truncate font-display text-xl font-bold text-white drop-shadow-sm">
           {project?.title}
         </p>
-        <p className="text-[11px] text-white/80">{style.label}</p>
+        <p className="truncate text-[11px] text-white/80">{style.label}</p>
       </div>
-      <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md shadow-lg">
+      <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-lg backdrop-blur-md">
         <Icon className="h-7 w-7 text-white" />
       </div>
     </div>

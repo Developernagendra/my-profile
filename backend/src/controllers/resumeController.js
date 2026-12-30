@@ -76,16 +76,19 @@ const serializeResume = (doc) => {
 
 const streamResumeResponse = async (res, resume, disposition = "inline") => {
   const safeName = sanitizeDownloadName(resume.fileName);
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `${disposition}; filename="${safeName}"`);
-  res.setHeader("Cache-Control", "no-store");
 
   if (resume.publicId?.startsWith("local:")) {
     const rel = resume.publicId.slice("local:".length);
     const fullPath = path.resolve(UPLOADS_ROOT, rel);
     if (!fullPath.startsWith(UPLOADS_ROOT) || !fs.existsSync(fullPath)) {
-      throw new ApiError(404, "Resume file not found on server storage.");
+      throw new ApiError(
+        404,
+        "Resume PDF file is not available in production storage. Please re-upload your resume PDF via Admin Dashboard → Resume after configuring Cloudinary upload permissions."
+      );
     }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${disposition}; filename="${safeName}"`);
+    res.setHeader("Cache-Control", "no-store");
     const stream = fs.createReadStream(fullPath);
     stream.on("error", () => {
       if (!res.headersSent) {
@@ -103,6 +106,9 @@ const streamResumeResponse = async (res, resume, disposition = "inline") => {
       throw new Error(`Upstream status ${upstream.status}`);
     }
     const arrayBuffer = await upstream.arrayBuffer();
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${disposition}; filename="${safeName}"`);
+    res.setHeader("Cache-Control", "no-store");
     res.send(Buffer.from(arrayBuffer));
   } catch {
     res.redirect(resume.url);

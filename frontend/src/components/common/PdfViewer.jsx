@@ -48,17 +48,44 @@ export const PdfViewer = ({
     }
 
     let cancelled = false;
+    let loadingTask = null;
     setLoading(true);
     setError("");
     setPageNumber(1);
 
-    const loadingTask = pdfjsLib.getDocument({
-      url: src,
-      withCredentials,
-    });
+    const loadPdf = async () => {
+      try {
+        const res = await fetch(src, {
+          credentials: withCredentials ? "include" : "same-origin",
+        });
 
-    loadingTask.promise
-      .then((doc) => {
+        const contentType = res.headers.get("content-type") || "";
+        if (!res.ok) {
+          let message = `Unable to load resume PDF (HTTP ${res.status}).`;
+          if (contentType.includes("application/json")) {
+            const errBody = await res.json().catch(() => null);
+            if (errBody?.message) message = errBody.message;
+          }
+          if (!cancelled) {
+            setError(message);
+            setLoading(false);
+          }
+          return;
+        }
+
+        const buffer = await res.arrayBuffer();
+        const header = new TextDecoder("ascii").decode(buffer.slice(0, 5));
+        if (header !== "%PDF-") {
+          if (!cancelled) {
+            setError("The server did not return a valid PDF document.");
+            setLoading(false);
+          }
+          return;
+        }
+
+        if (cancelled) return;
+        loadingTask = pdfjsLib.getDocument({ data: buffer });
+        const doc = await loadingTask.promise;
         if (cancelled) {
           doc.destroy?.();
           return;
@@ -66,17 +93,19 @@ export const PdfViewer = ({
         setPdfDoc(doc);
         setNumPages(doc.numPages);
         setLoading(false);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (cancelled) return;
         console.error("[PdfViewer] Failed to load PDF:", err);
-        setError("Unable to render PDF preview right now. You can open or download the file directly.");
+        setError("Unable to render PDF preview right now. Please retry or check the Resume storage settings.");
         setLoading(false);
-      });
+      }
+    };
+
+    loadPdf();
 
     return () => {
       cancelled = true;
-      loadingTask.destroy?.();
+      loadingTask?.destroy?.();
     };
   }, [src, withCredentials, reloadTick]);
 
