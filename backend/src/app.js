@@ -9,6 +9,7 @@ import { env } from "./config/env.js";
 import { getDBStatus } from "./config/db.js";
 import apiRoutes from "./routes/index.js";
 import { getSitemap } from "./controllers/seoController.js";
+import { StoredFile } from "./models/StoredFile.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 
@@ -54,8 +55,24 @@ app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 
-// Serve locally uploaded assets (used when Cloudinary is unconfigured or returns 403 in dev)
+// Serve uploaded assets from local disk first, then fall back to MongoDB StoredFile (survives Render restarts)
 app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+app.get("/uploads/:folder/:filename", async (req, res, next) => {
+  try {
+    const folder = String(req.params.folder || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    const filename = String(req.params.filename || "").replace(/[^a-zA-Z0-9._-]/g, "");
+    if (!folder || !filename) return next();
+    const doc = await StoredFile.findOne({ key: `${folder}/${filename}` }).select("+data");
+    if (!doc || !doc.data) return next();
+    res.setHeader("Content-Type", doc.mimeType || "application/octet-stream");
+    res.setHeader("Content-Length", String(doc.data.length));
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    res.send(doc.data);
+  } catch (err) {
+    next(err);
+  }
+});
 
 // Health check endpoint (for Render / uptime monitors)
 app.get("/health", (_req, res) => {

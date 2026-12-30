@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QrCode, Heart, GraduationCap, Code2, Sparkles } from "lucide-react";
+import { resolveMediaUrl } from "../../lib/api";
 
 const bundledBanners = {
   dukaanos: "/images/project-dukaanos.jpg",
@@ -43,13 +44,14 @@ const themes = {
 
 export const ProjectArtwork = ({ project }) => {
   const slug = project?.slug || "";
-  const primaryUrl = project?.coverImage?.url || "";
-  const isUnreachableLocalUpload = primaryUrl.startsWith("/uploads/");
+  const resolvedPrimary = resolveMediaUrl(project?.coverImage?.url || project?.image || project?.imageUrl);
   const bundledFallback = bundledBanners[slug] || "";
 
-  const [imgSrc, setImgSrc] = useState(
-    !isUnreachableLocalUpload && primaryUrl ? primaryUrl : bundledFallback
-  );
+  const [imgSrc, setImgSrc] = useState(resolvedPrimary || bundledFallback);
+
+  useEffect(() => {
+    setImgSrc(resolvedPrimary || bundledFallback);
+  }, [resolvedPrimary, bundledFallback]);
 
   const handleImgError = () => {
     if (imgSrc !== bundledFallback && bundledFallback) {

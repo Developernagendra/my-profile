@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock, Search, Calendar } from "lucide-react";
-import { api } from "../lib/api";
+import { api, resolveMediaUrl } from "../lib/api";
 import { formatDate } from "../lib/utils";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { SectionHeader } from "../components/common/SectionHeader";
@@ -89,7 +89,7 @@ export default function Blog() {
                     <div className="relative h-44 overflow-hidden bg-gradient-to-br from-blue-900/35 via-charcoal-900 to-purple-900/35">
                       {post.coverImage?.url ? (
                         <img
-                          src={post.coverImage.url}
+                          src={resolveMediaUrl(post.coverImage.url)}
                           alt={post.title}
                           loading="lazy"
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

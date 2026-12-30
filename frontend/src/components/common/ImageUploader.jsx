@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Upload, X, FileText, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { api, getErrorMessage } from "../../lib/api";
+import { api, getErrorMessage, resolveMediaUrl } from "../../lib/api";
 
 export const ImageUploader = ({
   value,
@@ -46,7 +46,7 @@ export const ImageUploader = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {value?.url && !isResume && (
           <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl border border-white/10">
-            <img src={value.url} alt="Uploaded preview" className="h-full w-full object-cover" />
+            <img src={resolveMediaUrl(value.url)} alt="Uploaded preview" className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={handleClear}

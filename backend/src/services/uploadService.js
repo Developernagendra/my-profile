@@ -5,11 +5,12 @@ import { fileURLToPath } from "url";
 import { cloudinary, isCloudinaryConfigured } from "../config/cloudinary.js";
 import { env } from "../config/env.js";
 import { ApiError } from "../utils/ApiError.js";
+import { StoredFile } from "../models/StoredFile.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UPLOADS_ROOT = path.resolve(__dirname, "../../uploads");
 
-const saveBufferLocally = (file, subfolder = "images") => {
+const saveBufferLocally = async (file, subfolder = "images") => {
   const safeFolder = String(subfolder || "images").replace(/[^a-zA-Z0-9_-]/g, "") || "images";
   const dir = path.join(UPLOADS_ROOT, safeFolder);
   fs.mkdirSync(dir, { recursive: true });
@@ -19,20 +20,41 @@ const saveBufferLocally = (file, subfolder = "images") => {
   const fileName = `${Date.now()}_${crypto.randomBytes(6).toString("hex")}${safeExt}`;
   const fullPath = path.join(dir, fileName);
 
-  fs.writeFileSync(fullPath, file.buffer);
+  try {
+    fs.writeFileSync(fullPath, file.buffer);
+  } catch {
+    // ignore read-only disk environments
+  }
+
+  const key = `${safeFolder}/${fileName}`;
+  // Persist durably in MongoDB so uploads survive Render redeploys & restarts
+  await StoredFile.updateOne(
+    { key },
+    {
+      $set: {
+        key,
+        fileName: file.originalname || fileName,
+        mimeType: file.mimetype || (safeExt === ".pdf" ? "application/pdf" : "image/png"),
+        size: file.size || file.buffer.length,
+        data: file.buffer,
+      },
+    },
+    { upsert: true }
+  );
 
   return {
     url: `/uploads/${safeFolder}/${fileName}`,
-    publicId: `local:${safeFolder}/${fileName}`,
+    publicId: `local:${key}`,
     format: safeExt.slice(1),
     fileName: file.originalname,
-    source: "local",
+    source: "mongodb",
   };
 };
 
-const deleteLocalAsset = (publicId) => {
+const deleteLocalAsset = async (publicId) => {
   if (!publicId || !publicId.startsWith("local:")) return false;
   const rel = publicId.slice("local:".length);
+  await StoredFile.deleteOne({ key: rel }).catch(() => {});
   const fullPath = path.resolve(UPLOADS_ROOT, rel);
   if (!fullPath.startsWith(UPLOADS_ROOT)) return false;
   try {
@@ -43,7 +65,7 @@ const deleteLocalAsset = (publicId) => {
   } catch {
     // ignore cleanup failures
   }
-  return false;
+  return true;
 };
 
 const wrapCloudinaryError = (err) => {
@@ -88,9 +110,9 @@ export const uploadImageToCloudinary = async (file, subfolder = "images") => {
     };
   } catch (err) {
     const code = err?.http_code || err?.error?.http_code;
-    if (code === 403 && !env.isProd) {
+    if (code === 403 || code === 401) {
       console.warn(
-        "[Upload] Cloudinary returned 403 (missing 'create' permission). Falling back to local /uploads storage for development."
+        "[Upload] Cloudinary returned 403 (missing 'create' permission). Saving image durably in MongoDB."
       );
       return saveBufferLocally(file, subfolder);
     }
@@ -119,9 +141,9 @@ export const uploadResumeToCloudinary = async (file) => {
     };
   } catch (err) {
     const code = err?.http_code || err?.error?.http_code;
-    if (code === 403 && !env.isProd) {
+    if (code === 403 || code === 401) {
       console.warn(
-        "[Upload] Cloudinary returned 403 for resume upload. Falling back to local /uploads storage."
+        "[Upload] Cloudinary returned 403 for resume upload. Saving resume durably in MongoDB."
       );
       return saveBufferLocally(file, "resume");
     }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Image as ImageIcon, Loader2, Search, Trash2, Upload } from "lucide-react";
 import toast from "react-hot-toast";
-import { api, getErrorMessage } from "../../lib/api";
+import { api, getErrorMessage, resolveMediaUrl } from "../../lib/api";
 import { useDocumentMeta } from "../../hooks/useDocumentMeta";
 import { Loader } from "../../components/common/Loader";
 import { EmptyState } from "../../components/common/EmptyState";
@@ -134,7 +134,7 @@ export default function AdminMedia() {
           {assets.map((asset) => (
             <div key={asset._id} className="glass-card overflow-hidden">
               <div className="h-36 bg-black/40">
-                <img src={asset.url} alt={asset.title} loading="lazy" className="h-full w-full object-cover" />
+                <img src={resolveMediaUrl(asset.url)} alt={asset.title} loading="lazy" className="h-full w-full object-cover" />
               </div>
               <div className="p-3.5">
                 <p className="truncate text-sm font-medium text-white">{asset.title}</p>

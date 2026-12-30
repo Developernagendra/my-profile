@@ -9,6 +9,24 @@ const normalizeApiUrl = (raw) => {
 
 export const API_BASE_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/, "");
+
+/**
+ * Resolves stored media URLs safely across local dev and split Vercel/Render production.
+ * - Full https:// URLs (e.g. Cloudinary) are returned unchanged.
+ * - /uploads/... paths are resolved against the Render backend origin so images never 404 on Vercel.
+ * - Bundled /images/... paths remain relative to the Vercel frontend origin.
+ */
+export const resolveMediaUrl = (rawUrl) => {
+  const url = String(rawUrl || "").trim();
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url) || url.startsWith("data:")) return url;
+  if (url.startsWith("/uploads/") && API_ORIGIN) {
+    return `${API_ORIGIN}${url}`;
+  }
+  return url;
+};
+
 const ACCESS_TOKEN_KEY = "portfolio_admin_access_token";
 const REFRESH_TOKEN_KEY = "portfolio_admin_refresh_token";
 

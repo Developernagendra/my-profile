@@ -30,7 +30,7 @@ import {
   Table2,
   Code2,
 } from "lucide-react";
-import { api } from "../lib/api";
+import { api, resolveMediaUrl } from "../lib/api";
 import { formatDate } from "../lib/utils";
 import { useSite } from "../context/SiteContext";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -415,7 +415,7 @@ export default function Home() {
                   <div className="relative h-36 overflow-hidden border-b border-white/10 bg-gradient-to-br from-violet-950/35 to-cyan-950/25">
                     {post.coverImage?.url ? (
                       <img
-                        src={post.coverImage.url}
+                        src={resolveMediaUrl(post.coverImage.url)}
                         alt={post.title}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
