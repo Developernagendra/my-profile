@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Clock, Eye, User } from "lucide-react";
-import { api } from "../lib/api";
+import { api, resolveMediaUrl } from "../lib/api";
 import { formatDate } from "../lib/utils";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { Loader } from "../components/common/Loader";
@@ -87,7 +87,7 @@ export default function BlogDetail() {
         <div className="mt-8 glass-card overflow-hidden">
           {post.coverImage?.url && (
             <img
-              src={post.coverImage.url}
+              src={resolveMediaUrl(post.coverImage.url)}
               alt={post.title}
               className="max-h-[400px] w-full object-cover"
             />

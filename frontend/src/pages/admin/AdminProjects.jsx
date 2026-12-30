@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, ExternalLink } from "lucide-react";
 import toast from "react-hot-toast";
-import { api, getErrorMessage } from "../../lib/api";
+import { api, getErrorMessage, resolveMediaUrl } from "../../lib/api";
 import { splitCsv, splitLines } from "../../lib/utils";
 import { useDocumentMeta } from "../../hooks/useDocumentMeta";
 import { Loader } from "../../components/common/Loader";
@@ -148,7 +148,7 @@ export default function AdminProjects() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     {p.coverImage?.url ? (
-                      <img src={p.coverImage.url} alt={p.title} className="h-12 w-16 shrink-0 rounded-xl object-cover border border-white/10" />
+                      <img src={resolveMediaUrl(p.coverImage.url)} alt={p.title} className="h-12 w-16 shrink-0 rounded-xl object-cover border border-white/10" />
                     ) : (
                       <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 font-mono text-[10px] text-purple-300">
                         NO IMG
@@ -204,7 +204,7 @@ export default function AdminProjects() {
                       <div className="flex items-center gap-3">
                         {p.coverImage?.url ? (
                           <img
-                            src={p.coverImage.url}
+                            src={resolveMediaUrl(p.coverImage.url)}
                             alt={p.title}
                             className="h-10 w-14 rounded-lg object-cover border border-white/10"
                           />
