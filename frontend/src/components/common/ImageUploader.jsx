@@ -25,9 +25,7 @@ export const ImageUploader = ({
 
     setUploading(true);
     try {
-      const { data } = await api.post(endpoint, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const { data } = await api.post(endpoint, formData);
       onChange(data.data);
       toast.success(isResume ? "Resume uploaded!" : "Image uploaded!");
     } catch (err) {

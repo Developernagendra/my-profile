@@ -9,26 +9,51 @@ const normalizeApiUrl = (raw) => {
 
 export const API_BASE_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
-const AUTH_TOKEN_KEY = "portfolio_admin_access_token";
+const ACCESS_TOKEN_KEY = "portfolio_admin_access_token";
+const REFRESH_TOKEN_KEY = "portfolio_admin_refresh_token";
 
 export const getAuthToken = () => {
   try {
-    return localStorage.getItem(AUTH_TOKEN_KEY) || "";
+    return localStorage.getItem(ACCESS_TOKEN_KEY) || "";
   } catch {
     return "";
   }
 };
 
-export const setAuthToken = (token) => {
+export const getRefreshToken = () => {
   try {
-    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
-    else localStorage.removeItem(AUTH_TOKEN_KEY);
+    return localStorage.getItem(REFRESH_TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+
+export const setAuthTokens = (accessToken, refreshToken) => {
+  try {
+    if (accessToken) localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
   } catch {
     // ignore storage errors
   }
 };
 
-export const clearAuthToken = () => setAuthToken("");
+export const setAuthToken = (token) => {
+  try {
+    if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    else localStorage.removeItem(ACCESS_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+};
+
+export const clearAuthToken = () => {
+  try {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+};
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -36,15 +61,18 @@ export const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 20000,
+  timeout: 30000,
 });
 
-// Always attach Bearer token when available (prevents cross-site cookie blocking on Safari/Chrome/mobile)
+// Attach Bearer token & let browser set exact multipart boundary for FormData
 api.interceptors.request.use((config) => {
   const token = getAuthToken();
   if (token) {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (typeof FormData !== "undefined" && config.data instanceof FormData && config.headers) {
+    delete config.headers["Content-Type"];
   }
   return config;
 });
@@ -72,6 +100,7 @@ api.interceptors.response.use(
       url.includes("/auth/refresh") ||
       url.includes("/auth/logout");
 
+    // Only attempt refresh on 401 (never on 403 Forbidden from Cloudinary/role checks)
     if (status === 401 && !originalRequest?._retry && !isAuthRoute) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -85,13 +114,21 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshRes = await api.post("/auth/refresh");
+        const storedRefresh = getRefreshToken();
+        const refreshRes = await api.post(
+          "/auth/refresh",
+          storedRefresh ? { refreshToken: storedRefresh } : {}
+        );
         const newToken = refreshRes.data?.data?.accessToken;
         if (newToken) setAuthToken(newToken);
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
+        clearAuthToken();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("portfolio:auth-expired"));
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

@@ -42,14 +42,18 @@ export const login = asyncHandler(async (req, res) => {
       new ApiResponse(200, "Logged in successfully", {
         admin: admin.toSafeObject(),
         accessToken,
+        refreshToken,
       })
     );
 });
 
 export const refresh = asyncHandler(async (req, res) => {
-  const token = req.cookies?.refreshToken;
+  const token =
+    req.cookies?.refreshToken ||
+    req.body?.refreshToken ||
+    req.headers["x-refresh-token"];
   if (!token) {
-    throw new ApiError(401, "Please log in to continue.");
+    throw new ApiError(401, "Session expired. Please log in again.");
   }
 
   let decoded;
@@ -91,9 +95,13 @@ export const refresh = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  if (req.cookies?.refreshToken) {
+  const token =
+    req.cookies?.refreshToken ||
+    req.body?.refreshToken ||
+    req.headers["x-refresh-token"];
+  if (token) {
     try {
-      const decoded = verifyRefreshToken(req.cookies.refreshToken);
+      const decoded = verifyRefreshToken(token);
       await Admin.findByIdAndUpdate(decoded.sub, { refreshTokenHash: null });
     } catch {
       // Ignore expired tokens during logout

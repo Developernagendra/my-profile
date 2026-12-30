@@ -104,9 +104,7 @@ export default function AdminResume() {
       formData.append("title", title.trim() || "Resume");
       formData.append("publish", publishOnUpload ? "true" : "false");
 
-      const res = await api.post("/resume/admin/upload", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await api.post("/resume/admin/upload", formData);
 
       toast.success(res.data?.message || "Resume uploaded");
       setSelectedFile(null);
@@ -145,9 +143,7 @@ export default function AdminResume() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await api.put(`/resume/admin/${targetId}`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const res = await api.put(`/resume/admin/${targetId}`, formData);
       toast.success(res.data?.message || "Resume replaced");
       await fetchResumes();
       await refreshSite();

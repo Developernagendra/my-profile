@@ -49,7 +49,7 @@ export default function AdminMedia() {
     formData.append("title", file.name);
     setUploading(true);
     try {
-      await api.post("/media", formData, { headers: { "Content-Type": "multipart/form-data" } });
+      await api.post("/media", formData);
       toast.success("Media uploaded to Cloudinary!");
       fetchMedia();
     } catch (err) {

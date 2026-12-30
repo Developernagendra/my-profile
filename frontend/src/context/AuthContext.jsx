@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, clearAuthToken, setAuthToken } from "../lib/api";
+import { api, clearAuthToken, getRefreshToken, setAuthTokens } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -20,12 +20,15 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkSession();
+    const onExpired = () => setAdmin(null);
+    window.addEventListener("portfolio:auth-expired", onExpired);
+    return () => window.removeEventListener("portfolio:auth-expired", onExpired);
   }, [checkSession]);
 
   const login = async (credentials) => {
     const { data } = await api.post("/auth/login", credentials);
-    if (data.data?.accessToken) {
-      setAuthToken(data.data.accessToken);
+    if (data.data?.accessToken || data.data?.refreshToken) {
+      setAuthTokens(data.data.accessToken, data.data.refreshToken);
     }
     setAdmin(data.data?.admin || null);
     return data.data?.admin;
@@ -33,7 +36,8 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     try {
-      await api.post("/auth/logout");
+      const rt = getRefreshToken();
+      await api.post("/auth/logout", rt ? { refreshToken: rt } : {});
     } finally {
       clearAuthToken();
       setAdmin(null);
