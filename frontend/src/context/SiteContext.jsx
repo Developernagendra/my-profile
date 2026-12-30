@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api } from "../lib/api";
+import { api, API_BASE_URL } from "../lib/api";
 
 const SiteContext = createContext(null);
 
@@ -14,7 +14,7 @@ const defaultSettings = {
     availability: "Open to opportunities",
     email: "",
     phone: "",
-    avatar: { url: "", publicId: "" },
+    avatar: { url: "/images/profile-nagendra.jpg", publicId: "" },
     resume: { url: "", publicId: "", fileName: "" },
   },
   hero: {
@@ -43,10 +43,9 @@ export const SiteProvider = ({ children }) => {
   const [resume, setResume] = useState(null);
   const [loaded, setLoaded] = useState(false);
 
-  const apiBase = import.meta.env.VITE_API_URL || "/api/v1";
-  const resumeViewUrl = resume ? `${apiBase}/resume/view?v=${encodeURIComponent(resume.updatedAt || resume._id)}` : "";
+  const resumeViewUrl = resume ? `${API_BASE_URL}/resume/view?v=${encodeURIComponent(resume.updatedAt || resume._id)}` : "";
   const resumeDownloadUrl = resume
-    ? `${apiBase}/resume/download?v=${encodeURIComponent(resume.updatedAt || resume._id)}`
+    ? `${API_BASE_URL}/resume/download?v=${encodeURIComponent(resume.updatedAt || resume._id)}`
     : "";
 
   const refreshSite = useCallback(async () => {

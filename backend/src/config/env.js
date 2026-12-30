@@ -9,9 +9,12 @@ const parseOrigins = (value) => {
     .filter(Boolean);
 };
 
+const normalizedNodeEnv = String(process.env.NODE_ENV || "development").trim().toLowerCase();
+const isProd = normalizedNodeEnv === "production";
+
 export const env = {
-  nodeEnv: process.env.NODE_ENV || "development",
-  isProd: process.env.NODE_ENV === "production",
+  nodeEnv: normalizedNodeEnv,
+  isProd,
   port: Number(process.env.PORT) || 5050,
   mongodbUri: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/nagendra_portfolio",
   clientUrls: parseOrigins(process.env.CLIENT_URL),
@@ -23,8 +26,8 @@ export const env = {
     refreshExpires: process.env.JWT_REFRESH_EXPIRES || "30d",
   },
   cookie: {
-    secure: process.env.COOKIE_SECURE === "true" || process.env.NODE_ENV === "production",
-    sameSite: process.env.COOKIE_SAME_SITE || (process.env.NODE_ENV === "production" ? "none" : "lax"),
+    secure: process.env.COOKIE_SECURE === "true" || isProd,
+    sameSite: process.env.COOKIE_SAME_SITE || (isProd ? "none" : "lax"),
   },
   adminSeed: {
     name: process.env.ADMIN_NAME || "Nagendra Kumar Sharma",

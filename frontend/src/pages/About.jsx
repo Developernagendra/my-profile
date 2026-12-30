@@ -21,6 +21,8 @@ import { PageTransition } from "../components/animations/PageTransition";
 export default function About() {
   const { settings, stats } = useSite();
   const profile = settings.profile || {};
+  const avatarUrl = profile.avatar?.url || "/images/profile-nagendra.jpg";
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [experiences, setExperiences] = useState([]);
   const [educations, setEducations] = useState([]);
 
@@ -48,8 +50,13 @@ export default function About() {
         <div className="grid gap-8 lg:grid-cols-12">
           <ScrollReveal className="lg:col-span-4">
             <div className="surface-card p-6 text-center">
-              {profile.avatar?.url ? (
-                <img src={profile.avatar.url} alt={profile.name} className="mx-auto aspect-[3/4] w-full max-w-[260px] rounded-2xl object-cover object-center" />
+              {avatarUrl && !avatarFailed ? (
+                <img
+                  src={avatarUrl}
+                  alt={profile.name || "Nagendra Kumar Sharma"}
+                  onError={() => setAvatarFailed(true)}
+                  className="mx-auto aspect-[3/4] w-full max-w-[260px] rounded-2xl object-cover object-center"
+                />
               ) : (
                 <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-2xl border border-white/[0.08] bg-gradient-to-br from-violet-500/15 to-blue-500/10 font-display text-4xl font-bold text-gradient-vivid">
                   NS

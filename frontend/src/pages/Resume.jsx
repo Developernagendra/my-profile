@@ -10,7 +10,7 @@ import {
   HardDrive,
   X,
 } from "lucide-react";
-import { api } from "../lib/api";
+import { api, API_BASE_URL } from "../lib/api";
 import { formatFileSize, formatResumeDate } from "../lib/format";
 import { useSite } from "../context/SiteContext";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
@@ -25,8 +25,6 @@ export default function Resume() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-
-  const apiBase = import.meta.env.VITE_API_URL || "/api/v1";
 
   useDocumentMeta({
     title: "Resume",
@@ -47,8 +45,8 @@ export default function Resume() {
   }, [trackPageView]);
 
   const versionKey = resume ? encodeURIComponent(resume.updatedAt || resume._id) : "";
-  const viewUrl = resume ? `${apiBase}/resume/view?v=${versionKey}` : "";
-  const downloadUrl = resume ? `${apiBase}/resume/download?v=${versionKey}` : "";
+  const viewUrl = resume ? `${API_BASE_URL}/resume/view?v=${versionKey}` : "";
+  const downloadUrl = resume ? `${API_BASE_URL}/resume/download?v=${versionKey}` : "";
 
   return (
     <PageTransition>

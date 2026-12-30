@@ -1,6 +1,13 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
+const normalizeApiUrl = (raw) => {
+  const value = String(raw || "/api/v1").trim().replace(/\/+$/, "");
+  if (!value) return "/api/v1";
+  if (value.endsWith("/api/v1")) return value;
+  return `${value}/api/v1`;
+};
+
+export const API_BASE_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

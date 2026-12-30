@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { api, getErrorMessage } from "../../lib/api";
+import { api, API_BASE_URL, getErrorMessage } from "../../lib/api";
 import { formatFileSize, formatResumeDate } from "../../lib/format";
 import { useSite } from "../../context/SiteContext";
 import { PdfViewer } from "../../components/common/PdfViewer";
@@ -59,7 +59,7 @@ export default function AdminResume() {
   const replaceInputRef = useRef(null);
   const replaceTargetIdRef = useRef(null);
 
-  const apiBase = import.meta.env.VITE_API_URL || "/api/v1";
+  const adminFileUrl = (id) => `${API_BASE_URL}/resume/admin/${id}/file`;
 
   const fetchResumes = useCallback(async () => {
     try {
@@ -190,7 +190,7 @@ export default function AdminResume() {
     }
   };
 
-  const adminFileUrl = (id) => `${apiBase}/resume/admin/${id}/file`;
+
 
   return (
     <div className="space-y-8">
@@ -209,7 +209,7 @@ export default function AdminResume() {
         </div>
         {activeResume && (
           <a
-            href={`${apiBase}/resume/download`}
+            href={`${API_BASE_URL}/resume/download`}
             download={activeResume.fileName}
             className="btn-secondary !px-4 !py-2 text-xs"
           >

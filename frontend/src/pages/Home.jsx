@@ -61,6 +61,7 @@ export default function Home() {
   const [experiences, setExperiences] = useState([]);
   const [educations, setEducations] = useState([]);
   const [blogs, setBlogs] = useState([]);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useDocumentMeta({
     title: "Nagendra Sharma | Full-Stack MERN Stack Developer",
@@ -87,6 +88,7 @@ export default function Home() {
   }, []);
 
   const profile = settings.profile || {};
+  const avatarUrl = profile.avatar?.url || "/images/profile-nagendra.jpg";
   const socials = settings.socials || {};
   const displayEmail = socials.email || profile.email || "n4narendrakr@gmail.com";
   const displayPhone = profile.phone || "+91 7903075243";
@@ -196,10 +198,11 @@ export default function Home() {
                 className="absolute -inset-2 rounded-3xl opacity-65 blur-xl"
                 style={{ background: "linear-gradient(135deg, #7c3aed, #38bdf8)" }}
               />
-              {profile.avatar?.url ? (
+              {avatarUrl && !avatarFailed ? (
                 <img
-                  src={profile.avatar.url}
-                  alt={profile.name}
+                  src={avatarUrl}
+                  alt={profile.name || "Nagendra Kumar Sharma"}
+                  onError={() => setAvatarFailed(true)}
                   className="relative h-full w-full rounded-2xl border-2 border-white/25 object-cover object-center shadow-2xl"
                 />
               ) : (
