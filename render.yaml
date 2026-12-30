@@ -16,9 +16,9 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: CLIENT_URL
-        sync: false
+        value: https://my-profile-sigma-pied.vercel.app
       - key: SITE_URL
-        sync: false
+        value: https://my-profile-sigma-pied.vercel.app
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
