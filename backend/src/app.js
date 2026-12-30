@@ -24,13 +24,18 @@ app.use(
   })
 );
 
-// Strict CORS configuration
+// Strict CORS configuration (allows configured CLIENT_URLs + this project's Vercel preview deployments)
+const PROJECT_VERCEL_PREVIEW_REGEX =
+  /^https:\/\/my-profile(-[a-z0-9-]+-nagendra-kumars-projects)?\.vercel\.app$/;
+
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      if (env.clientUrls.includes(origin)) return callback(null, true);
-      if (!env.isProd && /^http:\/\/localhost:\d+$/.test(origin)) {
+      const cleanOrigin = origin.replace(/\/+$/, "");
+      if (env.clientUrls.includes(cleanOrigin)) return callback(null, true);
+      if (PROJECT_VERCEL_PREVIEW_REGEX.test(cleanOrigin)) return callback(null, true);
+      if (!env.isProd && /^http:\/\/localhost:\d+$/.test(cleanOrigin)) {
         return callback(null, true);
       }
       return callback(new Error("CORS policy: Origin not allowed"));
