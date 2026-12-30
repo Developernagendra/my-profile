@@ -1,0 +1,59 @@
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { api } from "../lib/api";
+
+const AuthContext = createContext(null);
+
+export const AuthProvider = ({ children }) => {
+  const [admin, setAdmin] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const checkSession = useCallback(async () => {
+    try {
+      const { data } = await api.get("/auth/me");
+      setAdmin(data.data?.admin || null);
+    } catch {
+      setAdmin(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  const login = async (credentials) => {
+    const { data } = await api.post("/auth/login", credentials);
+    setAdmin(data.data?.admin || null);
+    return data.data?.admin;
+  };
+
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      setAdmin(null);
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        admin,
+        isAuthenticated: Boolean(admin),
+        loading,
+        login,
+        logout,
+        checkSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
+};
